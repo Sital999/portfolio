@@ -1,58 +1,27 @@
-import { MOTION_PRESET } from "@/lib/motion-preset";
 import type { Metadata } from "next";
-import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
-import Script from "next/script";
+import { Noto_Serif_Display, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Space_Grotesk({
-  variable: "--font-geist-sans",
+const sans = Space_Grotesk({
+  variable: "--font-sans",
   subsets: ["latin"],
 });
 
-const geistMono = JetBrains_Mono({
-  variable: "--font-geist-mono",
+const serif = Noto_Serif_Display({
+  variable: "--font-serif",
   subsets: ["latin"],
+  style: "italic",
+  weight: "400",
 });
 
 export const metadata: Metadata = {
-  title: "Sital | Software Developer and Network Engineer",
-  description: "Portfolio of Sital focused on backend systems, network engineering, and decentralized architecture.",
+  title: "Sital Nagarkoti, software developer",
+  description: "Sital Nagarkoti builds web applications, decentralized applications and reliable testing workflows.",
 };
 
-const themeInitScript = `(() => {
-  const stored = window.localStorage.getItem("theme");
-  const theme = stored === "light" ? "light" : "dark";
-  const storedMotion = window.localStorage.getItem("motionPreset");
-  const motion = storedMotion === "calm" || storedMotion === "dynamic" || storedMotion === "balanced"
-    ? storedMotion
-    : "${MOTION_PRESET}";
-  const storedAccent = window.localStorage.getItem("accentPreset");
-  const accent = storedAccent === "emerald" || storedAccent === "amber" || storedAccent === "cyan"
-    ? storedAccent
-    : "cyan";
-  const a11y = window.localStorage.getItem("a11yMode") === "on" ? "on" : "off";
-  const storedSpotlight = window.localStorage.getItem("spotlightIntensity");
-  const spotlight = storedSpotlight === "low" || storedSpotlight === "high" || storedSpotlight === "medium"
-    ? storedSpotlight
-    : "medium";
-
-  document.documentElement.dataset.theme = theme;
-  document.documentElement.dataset.accent = accent;
-  document.documentElement.dataset.a11y = a11y;
-  document.documentElement.dataset.spotlight = spotlight;
-
-  const applyMotion = () => {
-    const body = document.body;
-    if (!body) {
-      window.requestAnimationFrame(applyMotion);
-      return;
-    }
-    body.classList.remove("motion-calm", "motion-balanced", "motion-dynamic");
-    body.classList.add("motion-" + motion);
-  };
-
-  applyMotion();
-})();`;
+// Runs before first paint so the scroll-driven layout never flashes its static fallback.
+// Keep the condition in step with shouldAnimate() in src/lib/scroll-story.ts.
+const motionInitScript = `try{if(innerHeight>=520&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")}catch(e){}`;
 
 export default function RootLayout({
   children,
@@ -60,23 +29,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      data-theme="dark"
-      data-accent="cyan"
-      data-a11y="off"
-      data-spotlight="medium"
-      suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="en" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
       <head>
-        <Script id="theme-init" strategy="beforeInteractive">
-          {themeInitScript}
-        </Script>
+        <script dangerouslySetInnerHTML={{ __html: motionInitScript }} />
       </head>
-      <body className="theme-transition min-h-full flex flex-col" suppressHydrationWarning>
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
