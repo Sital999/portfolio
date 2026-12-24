@@ -161,7 +161,8 @@ export function mountScrollStory(root: HTMLElement, projects: readonly StoryProj
     const tw = wide ? Math.min(vw - 2 * m - F - vw * 0.04, 620) : vw - 2 * m;
     const sw = Math.min(wide ? 92 : 62, (tw - (N - 1) * 14) / N);
     const U = wide ? 1.2 : 1.75;
-    story.style.height = `${((N + 1) * U + 1) * vh}px`;
+    // Unpin as soon as the closing band covers the stage (by 0.65 into the last step), not a full step later
+    story.style.height = `${((N + 0.65) * U + 1) * vh}px`;
     const h = projects.map((p) => (wide ? F / (p.source.width / p.source.height) : H));
     story.style.setProperty("--tw", `${tw}px`);
     story.style.setProperty("--wb", `${fy + H / 2}px`);
